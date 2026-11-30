@@ -29,6 +29,9 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
+      - name: Unit tests
+        run: npm test
+
   docker:
     runs-on: ubuntu-latest
     steps:
@@ -60,3 +63,6 @@ jobs:
 
       - name: Check formatting
         run: npm run format:check
+
+      - name: Unit tests
+        run: npm test
