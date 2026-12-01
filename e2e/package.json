@@ -1,0 +1,17 @@
+{
+  "name": "dropbox-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  },
+  "version": "1.0.0",
+  "description": "",
+  "main": "auth.spec.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
