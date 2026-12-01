@@ -8,6 +8,21 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    # A MySQL server for the integration tests. The password and port match
+    # the defaults in backend/tests/integration/testEnv.js.
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: drop
+        ports:
+          - 3306:3306
+        # Wait until MySQL accepts connections before the steps start
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pdrop"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
     defaults:
       run:
         working-directory: backend
@@ -31,6 +46,9 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      - name: Integration tests
+        run: npm run test:integration
 
   docker:
     runs-on: ubuntu-latest

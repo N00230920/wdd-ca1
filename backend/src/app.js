@@ -59,4 +59,6 @@ app.use(unknownEndpoint);
 // Important that this is at the end so that it handles errors from all routes
 app.use(errorHandler);
 
+// Exported without calling listen(). server.js starts it, and the tests
+// import it directly (see tests/integration/helpers.js).
 export default app;
