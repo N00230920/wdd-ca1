@@ -264,7 +264,7 @@ aws s3api put-public-access-block \
 
 # ECR repository for the app's image. The first task definition runs
 # whatever is tagged "latest", so build and push one if it isn't there yet.
-# After this, the publish workflow pushes and deploys a new one every time
+# After this, the deploy workflow pushes and deploys a new one every time
 # something is merged to main.
 
 if aws ecr describe-repositories --repository-names "$ECR_REPO" > /dev/null 2>&1; then
@@ -405,7 +405,7 @@ else
 fi
 
 # The role for GitHub Actions. The trust policy only accepts tokens from
-# workflows on the default branch of your repository. The publish workflow
+# workflows on the default branch of your repository. The deploy workflow
 # pushes the image to ECR, registers a new revision of the task definition
 # that uses it, and points the service at that revision. Registering a
 # revision that names the two roles above needs iam:PassRole on them.
@@ -588,7 +588,7 @@ done < <(aws ssm get-parameters-by-path \
 SECRETS="[${SECRETS%,}]"
 
 # The cluster and the first revision of the task definition. The task
-# definition has no tags, because the publish workflow copies its settings
+# definition has no tags, because the deploy workflow copies its settings
 # into every new revision, and registering a revision with tags needs
 # ecs:TagResource.
 
