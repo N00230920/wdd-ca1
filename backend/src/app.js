@@ -43,6 +43,7 @@ app.get("/health", (req, res) => {
   res.status(500).send("broken");
 });
 
+
 app.use("/api/auth", authRoutes);
 app.use("/api/storage", storageRoutes);
 app.use("/api/files", filesRoutes);
