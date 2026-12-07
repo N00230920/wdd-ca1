@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node db/migrate.js"
+    "db:migrate": "node db/migrate.js",
+    "test": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1141.0",
@@ -39,9 +41,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^3.2.7",
     "drizzle-kit": "0.31.11",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
-    "prettier": "3.9.10"
+    "prettier": "3.9.10",
+    "supertest": "^7.3.2",
+    "vitest": "^3.2.4"
   }
 }

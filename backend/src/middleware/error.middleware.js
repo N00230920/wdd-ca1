@@ -6,8 +6,10 @@ export function unknownEndpoint(_req, res) {
   res.status(404).json({ error: "Not found" });
 }
 
-// Any error thrown in a route ends up here
-export function errorHandler(err, _req, res) {
+// Any error thrown in a route ends up here.
+// Express only treats middleware as an error handler when it has exactly 4
+// parameters, so _next must stay even though it is not used.
+export function errorHandler(err, _req, res, _next) {
   // Errors from Multer while uploading. Multer has already removed any files it saved.
   if (err instanceof multer.MulterError) {
     if (err.code === "LIMIT_FILE_SIZE") {
