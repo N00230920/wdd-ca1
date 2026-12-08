@@ -3,7 +3,11 @@
 // requests to the app without starting a server on a port.
 import app from "./app.js";
 import config from "./config.js";
+import { logger } from "./logger.js";
 
 app.listen(config.PORT, () => {
-  console.log(`API listening on ${config.PORT}`);
+  logger.info(`Listening on http://localhost:${config.PORT}`);
+  logger.info(
+    `Storing uploaded files ${config.STORAGE_DRIVER === "s3" ? "in S3" : "in backend/uploads"}`,
+  );
 });

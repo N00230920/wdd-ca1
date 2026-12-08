@@ -22,6 +22,8 @@ services:
       PORT: 8000
       API_URL: "http://localhost:8000"
       SERVE_FRONTEND: "true"
+      # Where OpenTelemetry sends the logs
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
     depends_on:
       db:
         condition: service_healthy
@@ -42,6 +44,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Grafana, with Loki to store logs, Tempo for traces and Prometheus for metrics.
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.36.0
+    ports:
+      - "3001:3000" # Grafana
 
 volumes:
   db-data:
