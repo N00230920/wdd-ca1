@@ -5,6 +5,9 @@ import { files } from "../schema.js";
 import { HttpError } from "../utils/httpError.js";
 import * as authService from "./auth.service.js";
 import * as storageService from "./storage.service.js";
+import { SpanStatusCode, trace } from "@opentelemetry/api";
+
+const tracer = trace.getTracer("dropbox-api");
 
 // The columns the file list can be sorted by
 // Maps accepted sort values to safe database columns.
@@ -23,36 +26,47 @@ export async function listFiles(
   userId,
   { search, starredOnly, sort = "created_at", order = "desc" },
 ) {
-  // Only the user's files, plus any filters
-  const conditions = [eq(files.user_id, userId)];
-  if (search) {
-    conditions.push(like(files.name, `%${search}%`));
-  }
-  if (starredOnly) {
-    conditions.push(eq(files.is_starred, true));
-  }
+  return tracer.startActiveSpan("files.list", async (span) => {
+    span.setAttribute("files.has_search", Boolean(search));
+    span.setAttribute("files.starred_only", Boolean(starredOnly));
 
-  // Validate the sort and order parameters, and get the database column to sort by
-  const sortColumns = SORT_COLUMNS[sort];
-  if (!sortColumns) {
-    throw new HttpError(400, "Invalid sort column");
-  }
-  if (order !== "asc" && order !== "desc") {
-    throw new HttpError(400, "Invalid sort order");
-  }
+    try {
+      const conditions = [eq(files.user_id, userId)];
 
-  const rows = await db
-    .select()
-    .from(files)
-    .where(and(...conditions)) // and() needs every condition to match
-    .orderBy((order === "asc" ? asc : desc)(sortColumns), desc(files.id));
-  // The asc/desc is based on the order parameter,
-  // The second sort key is if therea is a tiebreaker so the newest file is first if two files have the same value
-  const results = [];
-  for (const file of rows) {
-    results.push(await formatFile(file));
-  }
-  return results;
+      if (search) {
+        conditions.push(like(files.name, `%${search}%`));
+      }
+      if (starredOnly) {
+        conditions.push(eq(files.is_starred, true));
+      }
+
+      const sortColumns = SORT_COLUMNS[sort];
+      if (!sortColumns) {
+        throw new HttpError(400, "Invalid sort column");
+      }
+      if (order !== "asc" && order !== "desc") {
+        throw new HttpError(400, "Invalid sort order");
+      }
+
+      const rows = await db
+        .select()
+        .from(files)
+        .where(and(...conditions))
+        .orderBy((order === "asc" ? asc : desc)(sortColumns), desc(files.id));
+
+      const results = [];
+      for (const file of rows) {
+        results.push(await formatFile(file));
+      }
+      return results;
+    } catch (error) {
+      span.recordException(error);
+      span.setStatus({ code: SpanStatusCode.ERROR });
+      throw error;
+    } finally {
+      span.end();
+    }
+  });
 }
 
 // Saves the details of files that Multer has already put in storage.
