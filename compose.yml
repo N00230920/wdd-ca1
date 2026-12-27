@@ -24,6 +24,8 @@ services:
       SERVE_FRONTEND: "true"
       # Where OpenTelemetry sends the logs
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      # Sends metrics every 10 seconds instead of every 60
+      OTEL_METRIC_EXPORT_INTERVAL: 10000
     depends_on:
       db:
         condition: service_healthy

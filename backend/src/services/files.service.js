@@ -5,9 +5,14 @@ import { files } from "../schema.js";
 import { HttpError } from "../utils/httpError.js";
 import * as authService from "./auth.service.js";
 import * as storageService from "./storage.service.js";
-import { SpanStatusCode, trace } from "@opentelemetry/api";
+import { SpanStatusCode, trace, metrics } from "@opentelemetry/api";
 
 const tracer = trace.getTracer("dropbox-api");
+const meter = metrics.getMeter("dropbox-api");
+
+const fileUploadCounter = meter.createCounter("files.upload.count", {
+  description: "Counts successfully uploaded files",
+});
 
 // The columns the file list can be sorted by
 // Maps accepted sort values to safe database columns.
@@ -94,6 +99,7 @@ export async function addFiles(userId, uploadedFiles) {
       size_bytes: file.size,
     }));
     await db.insert(files).values(newFiles);
+    fileUploadCounter.add(uploadedFiles.length);
   } catch (err) {
     // The files are already in storage, so remove them before returning the error
     for (const file of uploadedFiles) {
