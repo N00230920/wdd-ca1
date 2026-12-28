@@ -19,4 +19,8 @@ export const TEST_ENV = {
   // dot-folders in them and answers 404.
   UPLOAD_DIR: "./tests/integration/uploads",
   MAX_UPLOAD_MB: "1",
+  // Integration tests create many users and login attempts.
+  // Keep auth rate limits disabled at the suite's test scale.
+  LOGIN_RATE_LIMIT: "1000",
+  REGISTER_RATE_LIMIT: "1000",
 };

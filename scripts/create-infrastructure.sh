@@ -573,6 +573,7 @@ save_param STORAGE_DRIVER s3
 save_param S3_BUCKET "$BUCKET"
 save_param AWS_REGION "$AWS_REGION"
 save_param MAX_UPLOAD_MB 50
+save_param TRUST_PROXY 1
 
 # Every parameter under /drop-app/ becomes an environment variable in the
 # container. ECS doesn't load a whole path by itself, so each one is listed
