@@ -5,6 +5,12 @@ services:
       target: dev
     ports:
       - "8000:8000"
+    # Runs the app without nodemon, the same way as in production
+    command: npm start
+    # The same size as the smallest Fargate task, which has a quarter of a CPU
+    # and 512 MB of memory
+    cpus: 0.25
+    mem_limit: 512m
     env_file:
       - ./backend/.env
     volumes:
