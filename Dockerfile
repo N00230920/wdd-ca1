@@ -29,4 +29,4 @@ COPY backend/ ./
 COPY --from=frontend /backend/dist ./dist
 RUN mkdir -p uploads && chown node:node uploads
 USER node
-CMD ["node", "src/server.js"]
+CMD ["npm", "start"]
