@@ -9,7 +9,7 @@ services:
     command: npm start
     # The same size as the smallest Fargate task, which has a quarter of a CPU
     # and 512 MB of memory
-    cpus: 0.25
+    cpus: 1
     mem_limit: 512m
     env_file:
       - ./backend/.env
@@ -36,6 +36,10 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
       # Sends metrics every 10 seconds instead of every 60
       OTEL_METRIC_EXPORT_INTERVAL: 10000
+      FILES_RATE_LIMIT: 100000
+      LOGIN_RATE_LIMIT: 100000
+      REGISTER_RATE_LIMIT: 100000
+
     depends_on:
       db:
         condition: service_healthy
