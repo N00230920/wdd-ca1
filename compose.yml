@@ -5,6 +5,12 @@ services:
       target: dev
     ports:
       - "8000:8000"
+    # Runs the app without nodemon, the same way as in production
+    command: npm start
+    # The same size as the smallest Fargate task, which has a quarter of a CPU
+    # and 512 MB of memory
+    cpus: 1
+    mem_limit: 512m
     env_file:
       - ./backend/.env
     volumes:
@@ -19,9 +25,21 @@ services:
       DB_USER: "app_user"
       DB_PASSWORD: "app_password"
       DB_NAME: "app_db"
+      TEST_DB_HOST: db
+      TEST_DB_PORT: 3306
+      TEST_DB_USER: root
+      TEST_DB_PASSWORD: drop
       PORT: 8000
       API_URL: "http://localhost:8000"
       SERVE_FRONTEND: "true"
+      # Where OpenTelemetry sends the logs
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      # Sends metrics every 10 seconds instead of every 60
+      OTEL_METRIC_EXPORT_INTERVAL: 10000
+      FILES_RATE_LIMIT: 100000
+      LOGIN_RATE_LIMIT: 100000
+      REGISTER_RATE_LIMIT: 100000
+
     depends_on:
       db:
         condition: service_healthy
@@ -42,6 +60,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Grafana, with Loki to store logs, Tempo for traces and Prometheus for metrics.
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.36.0
+    ports:
+      - "3001:3000" # Grafana
 
 volumes:
   db-data:

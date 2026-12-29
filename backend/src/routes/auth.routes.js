@@ -9,11 +9,22 @@ import {
   updateMeSchema,
   changePasswordSchema,
 } from "../schemas/auth.schemas.js";
+import { loginRateLimit, registerRateLimit } from "../rate-limit.js";
 
 const router = Router();
 
-router.post("/register", validate(registerSchema), authController.register);
-router.post("/login", validate(loginSchema), authController.login);
+router.post(
+  "/register",
+  registerRateLimit,
+  validate(registerSchema),
+  authController.register,
+);
+router.post(
+  "/login",
+  loginRateLimit,
+  validate(loginSchema),
+  authController.login,
+);
 
 // These need a logged in user, so they use requireAuth
 router.get("/me", requireAuth, authController.getMe);
