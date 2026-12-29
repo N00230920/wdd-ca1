@@ -5,9 +5,9 @@ import app from "./app.js";
 import config from "./config.js";
 import { logger } from "./logger.js";
 
-app.listen(config.PORT, () => {
-  logger.info(`Listening on http://localhost:${config.PORT}`);
+app.listen(config.PORT, "0.0.0.0", () => {
+  logger.info(`Listening on http://0.0.0.0:${config.PORT}`);
   logger.info(
-    `Storing uploaded files ${config.STORAGE_DRIVER === "s3" ? "in S3" : "in backend/uploads"}`,
+    `Storing uploaded files ${config.STORAGE_DRIVER === "s3" ? "in S3" : "in backend/uploads"}`
   );
 });
