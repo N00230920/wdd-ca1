@@ -94,6 +94,8 @@ SUBJECT="$SUBJECT_PREFIX:ref:refs/heads/$GITHUB_BRANCH"
 
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 BUCKET=drop-app-files-$ACCOUNT_ID
+FRONTEND_BUCKET=drop-ecs-frontend-$ACCOUNT_ID
+FRONTEND_DISTRIBUTION_ID=$(gh api "repos/$GITHUB_REPO/actions/variables/CLOUDFRONT_DISTRIBUTION_ID" --jq .value)
 REGISTRY=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
 
 # Find the default VPC and one subnet in each of two Availability Zones
@@ -473,6 +475,42 @@ aws iam put-role-policy \
         \"Condition\": {
           \"StringEquals\": { \"iam:PassedToService\": \"ecs-tasks.amazonaws.com\" }
         }
+      }
+    ]
+  }"
+
+# Permissions used by deploy-frontend.yml. The bucket and CloudFront distribution
+# are managed outside this script; scope access to this bucket and the configured
+# CloudFront distribution.
+aws iam put-role-policy \
+  --role-name "$GITHUB_ROLE_NAME" \
+  --policy-name publish-frontend-s3 \
+  --policy-document "{
+    \"Version\": \"2012-10-17\",
+    \"Statement\": [
+      {
+        \"Effect\": \"Allow\",
+        \"Action\": \"s3:ListBucket\",
+        \"Resource\": \"arn:aws:s3:::$FRONTEND_BUCKET\"
+      },
+      {
+        \"Effect\": \"Allow\",
+        \"Action\": \"s3:PutObject\",
+        \"Resource\": \"arn:aws:s3:::$FRONTEND_BUCKET/*\"
+      }
+    ]
+  }"
+
+aws iam put-role-policy \
+  --role-name "$GITHUB_ROLE_NAME" \
+  --policy-name invalidate-frontend-cloudfront \
+  --policy-document "{
+    \"Version\": \"2012-10-17\",
+    \"Statement\": [
+      {
+        \"Effect\": \"Allow\",
+        \"Action\": \"cloudfront:CreateInvalidation\",
+        \"Resource\": \"arn:aws:cloudfront::$ACCOUNT_ID:distribution/$FRONTEND_DISTRIBUTION_ID\"
       }
     ]
   }"
