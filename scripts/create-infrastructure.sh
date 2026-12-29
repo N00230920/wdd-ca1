@@ -723,7 +723,7 @@ aws ecs create-service \
   --launch-type FARGATE \
   --network-configuration "$NETWORK" \
   --load-balancers "targetGroupArn=$TARGET_GROUP_ARN,containerName=$CONTAINER_NAME,containerPort=$APP_PORT" \
-  --health-check-grace-period-seconds 30 \
+  --health-check-grace-period-seconds 120 \
   --deployment-configuration "minimumHealthyPercent=100,maximumPercent=200,deploymentCircuitBreaker={enable=true,rollback=true}" \
   --tags key=Project,value="$PROJECT_TAG" \
   > /dev/null
