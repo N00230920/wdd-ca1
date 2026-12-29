@@ -7,19 +7,18 @@ The application includes:
 - **Backend:** Node.js and Express
 - **Database:** MySQL with Drizzle ORM
 - **File storage:** Local storage during development, with Amazon S3 available for production
-- **Deployment:** Docker on AWS
+- **Deployment:** Docker images on AWS ECS Fargate; frontend hosted in S3 and CloudFront
 
 **Live application:** https://n00230920.webdevdelivery.com/
 
 ## Run locally
 
 ### Prerequisites
-- Git
-- Docker Desktop
-- Docker Compose
-- Node.js 22.23
 
-The application and MySQL run in Docker, so you do not need to install Node.js or MySQL separately to run the app locally.
+- Git
+- Docker Desktop with Docker Compose
+
+Node.js is included in the Docker image, so it is not needed to run the app with Compose. Install Node.js 22.23 or later if you want to run the backend or frontend tools directly on your machine.
 
 ### 1. Clone the repository
 
@@ -28,49 +27,73 @@ git clone https://github.com/N00230920/wdd-ca1.git
 cd wdd-ca1
 ```
 
-### 2. Create your local environment file
-
-Copy the backend example environment file:
+### 2. Create the local environment file
 
 ```bash
 cp backend/.env.example backend/.env
 ```
-The example file contains development settings. Do not use these values in production, and never commit your `.env` file.
 
-### 3. Build and start the application
+These settings are for local development only. Do not use them in production or commit `backend/.env`.
 
-From the repository root, run:
+### 3. Build and start the app
+
+From the repository root:
+
 ```bash
 docker compose up --build -d
 ```
-This builds the application image and starts the application and MySQL containers. Docker Compose waits for MySQL to become healthy before starting the application.
 
-### 4. Add the sample data
+Compose starts the app, MySQL, and the local Grafana LGTM observability container. It waits for MySQL to become healthy before starting the app.
 
-Run the seed command inside the application container:
+### 4. Add sample data
 
 ```bash
 docker compose exec app npm run db:seed
 ```
 
-**Warning:** The seed command deletes the existing data in the configured database before recreating the tables and adding sample users and files. Only use it with your local development database.
+**Warning:** Seeding deletes the current data in the configured local database, then recreates tables and sample users and files. Only run it when you are okay resetting that local data.
 
-### 5. Open the application
+### 5. Open the services
 
-Visit:
-
-- Application: http://localhost:8000
+- App: http://localhost:8000
 - API health check: http://localhost:8000/health
+- Local Grafana: http://localhost:3001
 
-You can sign in with any of these sample accounts. The password for all three is `password123`.
+Sample accounts use the password `password123`:
 
-| Email | Password |
-|---|---|
-| `alice@example.com` | `password123` |
-| `bob@example.com` | `password123` |
-| `charlie@example.com` | `password123` |
+| Email |
+|---|
+| `alice@example.com` |
+| `bob@example.com` |
+| `charlie@example.com` |
 
-These are development accounts only. Do not use sample credentials in production.
+These accounts are for local development only.
+
+To stop the local services, run `docker compose down`. This keeps the named database and upload volumes. Run `docker compose down -v` only when you intentionally want to delete that local data.
+
+
+### Create the AWS app infrastructure
+
+From the repository root in Bash, WSL, or Linux:
+
+```bash
+aws sts get-caller-identity
+gh auth status
+./scripts/create-infrastructure.sh
+```
+
+The script checks the GitHub repository and AWS account, creates the app resources, generates the database password and app signing secret, stores app settings in SSM Parameter Store, runs database migrations, and starts the ECS service. It waits for the RDS database and ECS service to become ready. At the end it prints the ALB address and health-check URL.
+
+The script is intended for a fresh setup. It stops if several named resources already exist; do not delete or recreate resources just to get past that check. The separate `scripts/destroy-infrastructure.sh` removes infrastructure and can delete application data.
+
+### Deploy application changes
+
+The GitHub Actions workflows deploy on pushes to `main`:
+
+- `deploy.yml` builds the production Docker image, pushes it to ECR, and updates the ECS service.
+- `deploy-frontend.yml` builds the frontend, uploads it to the frontend S3 bucket, and invalidates CloudFront's `index.html`.
+
+Open a pull request to run the checks workflow. After changes are merged to `main`, the deploy workflows run. Configure GitHub branch protection if passing checks must be required before a merge.
 
 ## Useful Docker commands
 
